@@ -328,6 +328,9 @@ window.addEventListener("DOMContentLoaded", function () {
 
             BABYLON.SceneLoader.ImportMeshAsync(
                 "", "./assets/", "anim_cela.glb", scene
+            ),
+            BABYLON.SceneLoader.ImportMeshAsync(
+                "", "./assets/", "guarda.glb", scene
             )
 
         ]);
@@ -354,7 +357,7 @@ window.addEventListener("DOMContentLoaded", function () {
             animCelaMesh.rotationQuaternion = null;
             animCelaMesh.rotation = new BABYLON.Vector3(0, Math.PI / 2, 0);
         }
-        
+        const guarda = modelos[5].meshes[0];
         // Inicia todas as animações do arquivo juntas                                                                                   
         if (animCelaResult.animationGroups.length > 0) {                                                                                 
           animCelaResult.animationGroups.forEach(ag => {                                                                               
@@ -374,11 +377,16 @@ window.addEventListener("DOMContentLoaded", function () {
         stickman.position = new BABYLON.Vector3(0, 2.9, 0);
         stickman.rotation = new BABYLON.Vector3(0, 0, 0);
 
+        guarda.scaling = new BABYLON.Vector3(0.3, 0.3, 0.3);
+        guarda.position = new BABYLON.Vector3(0, 2.9, 1);
+        guarda.rotation = new BABYLON.Vector3(0, 0, 0);
+
         // IDENTIFICAÇÃO DOS OBJETOS
         cama.name = "cama";
         poster.name = "poster";
         prisao.name = "prisao";
         stickman.name = "stickman";
+        guarda.name = "guarda";
 
         // CONTROLES DO TECLADO
         keydownHandler = function (event) {
@@ -554,7 +562,8 @@ window.addEventListener("DOMContentLoaded", function () {
         configurarInteracoes(scene, [
             stickman,
             cama,
-            poster
+            poster,
+            guarda
         ]);
 
         return scene;
