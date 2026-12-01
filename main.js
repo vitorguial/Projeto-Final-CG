@@ -11,6 +11,9 @@ window.addEventListener("DOMContentLoaded", function () {
     const pauseMenu = document.getElementById("pauseMenu");
     const continueButton = document.getElementById("continueButton");
     const exitButton = document.getElementById("exitButton");
+    const gameOver = document.getElementById("gameOver");
+    const gameOverMessage = document.getElementById("gameOverMessage");
+    const retryButton = document.getElementById("retryButton");
 
     let engine = null;
     let scene = null;
@@ -176,6 +179,20 @@ window.addEventListener("DOMContentLoaded", function () {
     continueButton.addEventListener("click", resumeGame);
 
     exitButton.addEventListener("click", exitGame);
+
+    function mostrarGameOver(mensagem) {
+        engine.stopRenderLoop(renderLoop);
+        gameOverMessage.textContent = mensagem;
+        gameOver.showModal();
+    }
+
+    gameOver.addEventListener("cancel", event => event.preventDefault());
+
+    retryButton.addEventListener("click", function () {
+        gameOver.close();
+        exitGame();
+        playButton.click();
+    });
 
     // CRIAÇÃO DA CENA
     async function createScene() {
@@ -382,6 +399,7 @@ window.addEventListener("DOMContentLoaded", function () {
 
         // CONTROLES DO TECLADO
         keydownHandler = function (event) {
+            if (gameOver.open) return;
 
             // ESC: PAUSAR OU CONTINUAR
             if (event.key === "Escape") {
@@ -542,6 +560,14 @@ window.addEventListener("DOMContentLoaded", function () {
 
                       //AQUI É ONDE FICA A MODIFICAÇÃO PARA CHAMAR AS CUTSCENES
                       console.log("Objeto clicado:", objetoInterativo.name);
+
+                      if (introEmAndamento || isPaused || gameOver.open) return;
+
+                      if (objetoInterativo === cama) {
+                          mostrarGameOver("O prisioneiro tentou mover a cama para procurar uma saída. O barulho alertou o guarda, que interrompeu a fuga.");
+                      } else if (objetoInterativo === poster) {
+                          mostrarGameOver("O prisioneiro arrancou o pôster à procura de uma passagem, mas encontrou uma parede sólida. O guarda viu o que aconteceu e encerrou a tentativa de fuga.");
+                      }
 
                   }
 
