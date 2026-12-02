@@ -503,12 +503,6 @@ window.addEventListener("DOMContentLoaded", function () {
                 alpha: Math.PI,
                 beta: Math.PI / 2,
                 radius: 3
-            },
-            {
-                target: new BABYLON.Vector3(-1.1, 0.9, 1.5),
-                alpha: -Math.PI / 4,
-                beta: Math.PI / 2.6,
-                radius: 3.4
             }
         ];
 
@@ -585,15 +579,6 @@ window.addEventListener("DOMContentLoaded", function () {
         stickman.name = "stickman";
         guarda.name = "guarda";
         tampaBuraco.name = "tampa_buraco";
-
-        // Ajusta a câmera dedicada para olhar diretamente para a tampa do buraco
-        tampaBuraco.computeWorldMatrix(true);
-        const limitesTampa = tampaBuraco.getHierarchyBoundingVectors(true);
-        posicoesCamera[8].target = new BABYLON.Vector3(
-            (limitesTampa.min.x + limitesTampa.max.x) / 2,
-            (limitesTampa.min.y + limitesTampa.max.y) / 2 + 0.35,
-            (limitesTampa.min.z + limitesTampa.max.z) / 2
-        );
 
         const animIntro = animCelaResult.animationGroups[0] || null;
 
