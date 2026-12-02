@@ -536,7 +536,6 @@ window.addEventListener("DOMContentLoaded", function () {
             BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "PrisaoCaixa.glb", novaScene),
             BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "stickman.glb", novaScene),
             BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "anim_cela.glb", novaScene),
-            BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "guarda.glb", novaScene),
             BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "tampa_buraco.glb", novaScene)
         ]);
 
@@ -560,24 +559,17 @@ window.addEventListener("DOMContentLoaded", function () {
             animCelaMesh.rotation = new BABYLON.Vector3(0, Math.PI / 2, 0);
         }
 
-        const guarda = modelos[5].meshes[0];
-
-        const tampaBuraco = modelos[6].meshes[0];
+        const tampaBuraco = modelos[5].meshes[0];
         tampaBuraco.rotation = new BABYLON.Vector3(0, Math.PI / 2, 0);
 
         stickman.scaling = new BABYLON.Vector3(0.3, 0.3, 0.3);
         stickman.position = new BABYLON.Vector3(0, 2.9, 0);
         stickman.rotation = new BABYLON.Vector3(0, 0, 0);
 
-        guarda.scaling = new BABYLON.Vector3(0.3, 0.3, 0.3);
-        guarda.position = new BABYLON.Vector3(0, 2.9, 1);
-        guarda.rotation = new BABYLON.Vector3(0, 0, 0);
-
         cama.name = "cama";
         poster.name = "poster";
         prisao.name = "prisao";
         stickman.name = "stickman";
-        guarda.name = "guarda";
         tampaBuraco.name = "tampa_buraco";
 
         const animIntro = animCelaResult.animationGroups[0] || null;
@@ -611,7 +603,7 @@ window.addEventListener("DOMContentLoaded", function () {
 
         configurarInteracoes(
             novaScene,
-            [tampaBuraco, stickman, cama, poster, guarda],
+            [tampaBuraco, stickman, cama, poster],
             function () {
                 return !isPaused && !introEmAndamento && !transicionando && !gameOver.open;
             },
