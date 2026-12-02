@@ -542,7 +542,8 @@ window.addEventListener("DOMContentLoaded", function () {
             BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "PrisaoCaixa.glb", novaScene),
             BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "stickman.glb", novaScene),
             BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "anim_cela.glb", novaScene),
-            BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "guarda.glb", novaScene)
+            BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "guarda.glb", novaScene),
+            BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "tampa_buraco.glb", novaScene)
         ]);
 
         const cama = modelos[0].meshes[0];
@@ -567,6 +568,9 @@ window.addEventListener("DOMContentLoaded", function () {
 
         const guarda = modelos[5].meshes[0];
 
+        const tampaBuraco = modelos[6].meshes[0];
+        tampaBuraco.rotation = new BABYLON.Vector3(0, Math.PI / 2, 0);
+
         stickman.scaling = new BABYLON.Vector3(0.3, 0.3, 0.3);
         stickman.position = new BABYLON.Vector3(0, 2.9, 0);
         stickman.rotation = new BABYLON.Vector3(0, 0, 0);
@@ -580,60 +584,15 @@ window.addEventListener("DOMContentLoaded", function () {
         prisao.name = "prisao";
         stickman.name = "stickman";
         guarda.name = "guarda";
+        tampaBuraco.name = "tampa_buraco";
 
-        // Cria o buraco no piso debaixo da cama
-        cama.computeWorldMatrix(true);
-        const limitesCama = cama.getHierarchyBoundingVectors(true);
-        const centroX = (limitesCama.min.x + limitesCama.max.x) / 2;
-        const centroZ = (limitesCama.min.z + limitesCama.max.z) / 2;
-        const pisoY = limitesCama.min.y;
-
-        const direcaoCentro = new BABYLON.Vector3(-centroX, 0, -centroZ);
-        if (direcaoCentro.length() > 0.001) {
-            direcaoCentro.normalize().scaleInPlace(0.45);
-        }
-
-        const buraco = new BABYLON.TransformNode("buraco", novaScene);
-        buraco.position = new BABYLON.Vector3(
-            centroX + direcaoCentro.x,
-            pisoY + 0.02,
-            centroZ + direcaoCentro.z
-        );
-
-        const buracoMiolo = BABYLON.MeshBuilder.CreateCylinder(
-            "buracoMiolo",
-            { diameter: 1.05, height: 0.04, tessellation: 32 },
-            novaScene
-        );
-        buracoMiolo.parent = buraco;
-
-        const matBuracoMiolo = new BABYLON.StandardMaterial("matBuracoMiolo", novaScene);
-        matBuracoMiolo.diffuseColor = new BABYLON.Color3(0.02, 0.02, 0.02);
-        matBuracoMiolo.specularColor = BABYLON.Color3.Black();
-        buracoMiolo.material = matBuracoMiolo;
-
-        const buracoBorda = BABYLON.MeshBuilder.CreateTorus(
-            "buracoBorda",
-            { diameter: 1.1, thickness: 0.1, tessellation: 32 },
-            novaScene
-        );
-        buracoBorda.parent = buraco;
-        buracoBorda.position.y = 0.01;
-        buracoBorda.scaling.y = 0.45;
-
-        const matBuracoBorda = new BABYLON.StandardMaterial("matBuracoBorda", novaScene);
-        matBuracoBorda.diffuseTexture = new BABYLON.Texture(
-            "./assets/texturas/gravel_concrete_03_1k.blend/textures/gravel_concrete_03_diff_1k.jpg",
-            novaScene
-        );
-        matBuracoBorda.diffuseColor = new BABYLON.Color3(0.55, 0.55, 0.55);
-        matBuracoBorda.specularColor = new BABYLON.Color3(0.08, 0.08, 0.08);
-        buracoBorda.material = matBuracoBorda;
-
+        // Ajusta a câmera dedicada para olhar diretamente para a tampa do buraco
+        tampaBuraco.computeWorldMatrix(true);
+        const limitesTampa = tampaBuraco.getHierarchyBoundingVectors(true);
         posicoesCamera[8].target = new BABYLON.Vector3(
-            buraco.position.x,
-            buraco.position.y + 0.35,
-            buraco.position.z
+            (limitesTampa.min.x + limitesTampa.max.x) / 2,
+            (limitesTampa.min.y + limitesTampa.max.y) / 2 + 0.35,
+            (limitesTampa.min.z + limitesTampa.max.z) / 2
         );
 
         const animIntro = animCelaResult.animationGroups[0] || null;
@@ -667,12 +626,12 @@ window.addEventListener("DOMContentLoaded", function () {
 
         configurarInteracoes(
             novaScene,
-            [buraco, stickman, cama, poster, guarda],
+            [tampaBuraco, stickman, cama, poster, guarda],
             function () {
                 return !isPaused && !introEmAndamento && !transicionando && !gameOver.open;
             },
             function (objetoInterativo) {
-                if (objetoInterativo === buraco) {
+                if (objetoInterativo === tampaBuraco) {
                     trocarCena(createSceneCorredor);
                 } else if (objetoInterativo === cama) {
                     mostrarGameOver(
@@ -690,7 +649,7 @@ window.addEventListener("DOMContentLoaded", function () {
     }
 
     // =========================================================
-    // CENA 2: CORREDOR (PERSONAGEM EM CIMA DO POLICIAL)
+    // CENA 2: CORREDOR (USANDO corredor.glb)
     // =========================================================
     async function createSceneCorredor() {
 
@@ -699,37 +658,37 @@ window.addEventListener("DOMContentLoaded", function () {
 
         const camera = new BABYLON.ArcRotateCamera(
             "cameraCorredor",
-            -Math.PI / 2.4,
-            Math.PI / 2.5,
-            4.5,
-            new BABYLON.Vector3(0, 1.0, 0),
+            0.2,
+            Math.PI / 2.3,
+            4.2,
+            new BABYLON.Vector3(-4.95, 1.6, -5.84),
             novaScene
         );
 
         const posicoesCamera = [
             {
-                target: new BABYLON.Vector3(0, 1.0, 0),
-                alpha: -Math.PI / 2.4,
-                beta: Math.PI / 2.5,
-                radius: 4.5
+                target: new BABYLON.Vector3(-4.95, 1.6, -5.84),
+                alpha: 0.2,
+                beta: Math.PI / 2.3,
+                radius: 4.2
             },
             {
-                target: new BABYLON.Vector3(0, 0.8, 0),
-                alpha: 0.15,
-                beta: Math.PI / 2.6,
+                target: new BABYLON.Vector3(-4.95, 1.6, -5.84),
+                alpha: -0.25,
+                beta: Math.PI / 2.4,
                 radius: 3.8
             },
             {
-                target: new BABYLON.Vector3(0, 0.8, 0),
-                alpha: Math.PI - 0.15,
-                beta: Math.PI / 2.6,
-                radius: 3.8
-            },
-            {
-                target: new BABYLON.Vector3(0, 0.6, 0),
+                target: new BABYLON.Vector3(-4.95, 1.6, -5.84),
                 alpha: Math.PI / 2,
-                beta: 0.35,
-                radius: 5.5
+                beta: Math.PI / 2.5,
+                radius: 2.5
+            },
+            {
+                target: new BABYLON.Vector3(-4.95, 1.6, -5.84),
+                alpha: -Math.PI / 2,
+                beta: Math.PI / 2.5,
+                radius: 2.5
             }
         ];
 
@@ -741,225 +700,50 @@ window.addEventListener("DOMContentLoaded", function () {
             new BABYLON.Vector3(0, 1, 0),
             novaScene
         );
-        hemiLight.intensity = 0.85;
+        hemiLight.intensity = 0.9;
 
         const dirLight = new BABYLON.DirectionalLight(
             "dirLightCorredor",
             new BABYLON.Vector3(-0.5, -1, 0.5),
             novaScene
         );
-        dirLight.position = new BABYLON.Vector3(2, 6, -3);
-        dirLight.intensity = 0.7;
+        dirLight.position = new BABYLON.Vector3(2, 8, -3);
+        dirLight.intensity = 0.65;
 
         const luzPonto = new BABYLON.PointLight(
             "luzCentralCorredor",
-            new BABYLON.Vector3(0, 3.8, 0),
+            new BABYLON.Vector3(-4.95, 4.6, -5.84),
             novaScene
         );
-        luzPonto.intensity = 0.75;
+        luzPonto.intensity = 0.85;
 
         hemiLightAtual = hemiLight;
         dirLightAtual = dirLight;
 
         aplicarPosicaoCamera(0);
 
-        const largura = 5.6;
-        const comprimento = 24;
-        const altura = 4.6;
-
-        const matPiso = new BABYLON.StandardMaterial("matPisoCorredor", novaScene);
-        const texPiso = new BABYLON.Texture(
-            "./assets/texturas/gravel_concrete_03_1k.blend/textures/gravel_concrete_03_diff_1k.jpg",
-            novaScene,
-            false,
-            true,
-            BABYLON.Texture.TRILINEAR_SAMPLINGMODE,
-            null,
-            function () {
-                matPiso.diffuseTexture = null;
-                matPiso.diffuseColor = new BABYLON.Color3(0.45, 0.47, 0.49);
-            }
-        );
-        texPiso.uScale = 3;
-        texPiso.vScale = 10;
-        matPiso.diffuseTexture = texPiso;
-        matPiso.specularColor = new BABYLON.Color3(0.1, 0.1, 0.1);
-
-        // Textura procedural para as paredes (blocos de concreto da prisão)
-        const texParede = new BABYLON.DynamicTexture("texParedeCorredor", { width: 256, height: 256 }, novaScene, true);
-        const ctxParede = texParede.getContext();
-        ctxParede.fillStyle = "#9aa1ab";
-        ctxParede.fillRect(0, 0, 256, 256);
-        for (let y = 0; y < 256; y += 64) {
-            for (let x = 0; x < 256; x += 128) {
-                const offsetX = (y / 64) % 2 === 0 ? 0 : 64;
-                ctxParede.fillStyle = ((x + y) / 64) % 2 === 0 ? "#959ca6" : "#a1a8b2";
-                ctxParede.fillRect((x + offsetX) % 256, y, 126, 62);
-            }
-        }
-        ctxParede.strokeStyle = "#7a808a";
-        ctxParede.lineWidth = 3;
-        for (let y = 0; y <= 256; y += 64) {
-            ctxParede.beginPath();
-            ctxParede.moveTo(0, y);
-            ctxParede.lineTo(256, y);
-            ctxParede.stroke();
-        }
-        texParede.update();
-        texParede.uScale = 8;
-        texParede.vScale = 2;
-
-        const matParede = new BABYLON.StandardMaterial("matParedeCorredor", novaScene);
-        matParede.diffuseTexture = texParede;
-        matParede.specularColor = new BABYLON.Color3(0.08, 0.08, 0.08);
-
-        // Material metálico para as grades das celas
-        const matMetal = new BABYLON.StandardMaterial("matMetalCorredor", novaScene);
-        matMetal.diffuseColor = new BABYLON.Color3(0.32, 0.35, 0.4);
-        matMetal.specularColor = new BABYLON.Color3(0.55, 0.58, 0.62);
-
-        // Textura procedural para as portas metálicas das celas
-        const texPorta = new BABYLON.DynamicTexture("texPortaCorredor", { width: 256, height: 256 }, novaScene, true);
-        const ctxPorta = texPorta.getContext();
-        ctxPorta.fillStyle = "#3b4c63";
-        ctxPorta.fillRect(0, 0, 256, 256);
-        ctxPorta.strokeStyle = "#243040";
-        ctxPorta.lineWidth = 14;
-        ctxPorta.strokeRect(10, 10, 236, 236);
-        ctxPorta.fillStyle = "#2d3b4e";
-        ctxPorta.fillRect(36, 36, 184, 184);
-        texPorta.update();
-
-        const matPorta = new BABYLON.StandardMaterial("matPortaCorredor", novaScene);
-        matPorta.diffuseTexture = texPorta;
-        matPorta.specularColor = new BABYLON.Color3(0.25, 0.28, 0.32);
-
-        const piso = BABYLON.MeshBuilder.CreateGround(
-            "pisoCorredor",
-            { width: largura, height: comprimento },
-            novaScene
-        );
-        piso.material = matPiso;
-
-        const teto = BABYLON.MeshBuilder.CreateBox(
-            "tetoCorredor",
-            { width: largura + 0.4, height: 0.2, depth: comprimento },
-            novaScene
-        );
-        teto.position.y = altura + 0.1;
-        teto.material = matParede;
-
-        const buracoTeto = BABYLON.MeshBuilder.CreateCylinder(
-            "buracoTeto",
-            { diameter: 1.15, height: 0.24, tessellation: 28 },
-            novaScene
-        );
-        buracoTeto.position = new BABYLON.Vector3(0, altura + 0.08, 0);
-        const matBuracoTeto = new BABYLON.StandardMaterial("matBuracoTeto", novaScene);
-        matBuracoTeto.diffuseColor = new BABYLON.Color3(0.02, 0.02, 0.02);
-        matBuracoTeto.specularColor = BABYLON.Color3.Black();
-        buracoTeto.material = matBuracoTeto;
-
-        [-1, 1].forEach(function (lado, indice) {
-            const parede = BABYLON.MeshBuilder.CreateBox(
-                "paredeCorredor_" + indice,
-                { width: 0.25, height: altura, depth: comprimento },
-                novaScene
-            );
-            parede.position = new BABYLON.Vector3(lado * (largura / 2 + 0.125), altura / 2, 0);
-            parede.material = matParede;
-        });
-
-        [-1, 1].forEach(function (extremidade, indice) {
-            const fundo = BABYLON.MeshBuilder.CreateBox(
-                "fundoCorredor_" + indice,
-                { width: largura + 0.4, height: altura, depth: 0.25 },
-                novaScene
-            );
-            fundo.position = new BABYLON.Vector3(0, altura / 2, extremidade * (comprimento / 2));
-            fundo.material = matParede;
-        });
-
-        [-6.5, 0, 6.5].forEach(function (z, indiceZ) {
-            [-1, 1].forEach(function (lado, indiceLado) {
-                const xBase = lado * (largura / 2 - 0.04);
-
-                const moldura = BABYLON.MeshBuilder.CreateBox(
-                    "molduraCela_" + indiceZ + "_" + indiceLado,
-                    { width: 0.12, height: 3.1, depth: 2.2 },
-                    novaScene
-                );
-                moldura.position = new BABYLON.Vector3(xBase, 1.55, z);
-                moldura.material = matPorta;
-
-                for (let b = -2; b <= 2; b++) {
-                    const barra = BABYLON.MeshBuilder.CreateCylinder(
-                        "barraCela_" + indiceZ + "_" + indiceLado + "_" + b,
-                        { diameter: 0.06, height: 2.9 },
-                        novaScene
-                    );
-                    barra.position = new BABYLON.Vector3(xBase - lado * 0.08, 1.5, z + b * 0.35);
-                    barra.material = matMetal;
-                }
-            });
-
-            const luminaria = BABYLON.MeshBuilder.CreateBox(
-                "luminaria_" + indiceZ,
-                { width: 1.4, height: 0.08, depth: 0.35 },
-                novaScene
-            );
-            luminaria.position = new BABYLON.Vector3(0, altura - 0.04, z);
-            const matLuz = new BABYLON.StandardMaterial("matLuminaria_" + indiceZ, novaScene);
-            matLuz.emissiveColor = new BABYLON.Color3(0.95, 0.92, 0.82);
-            luminaria.material = matLuz;
-        });
-
         const modelosCorredor = await Promise.all([
+            BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "corredor.glb", novaScene),
             BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "guarda.glb", novaScene),
             BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "stickman.glb", novaScene)
         ]);
 
-        const guardaMesh = modelosCorredor[0].meshes[0];
-        const stickmanMesh = modelosCorredor[1].meshes[0];
-
         // Guarda deitado no chão do corredor
         const guardaContainer = new BABYLON.TransformNode("guardaCaido", novaScene);
+        const guardaMesh = modelosCorredor[1].meshes[0];
         guardaMesh.parent = guardaContainer;
         guardaMesh.scaling = new BABYLON.Vector3(0.3, 0.3, 0.3);
-        guardaMesh.position = BABYLON.Vector3.Zero();
-
         guardaContainer.rotation = new BABYLON.Vector3(0, 0, -Math.PI / 2);
-        guardaContainer.computeWorldMatrix(true);
-
-        const limitesGuarda = guardaContainer.getHierarchyBoundingVectors(true);
-        guardaContainer.position.y -= limitesGuarda.min.y;
-        guardaContainer.computeWorldMatrix(true);
-
-        const limitesGuardaNoChao = guardaContainer.getHierarchyBoundingVectors(true);
+        guardaContainer.position = new BABYLON.Vector3(-4.0, 0.87, -5.84);
 
         // Stickman em cima do policial
-        const stickmanContainer = new BABYLON.TransformNode("protagonistaEmCima", novaScene);
-        stickmanMesh.parent = stickmanContainer;
+        const stickmanMesh = modelosCorredor[2].meshes[0];
         stickmanMesh.scaling = new BABYLON.Vector3(0.3, 0.3, 0.3);
-        stickmanMesh.position = BABYLON.Vector3.Zero();
-        stickmanContainer.computeWorldMatrix(true);
-
-        const limitesStickman = stickmanContainer.getHierarchyBoundingVectors(true);
-        const centroTorsoX =
-            limitesGuardaNoChao.min.x +
-            (limitesGuardaNoChao.max.x - limitesGuardaNoChao.min.x) * 0.58;
-        const centroTorsoZ =
-            (limitesGuardaNoChao.min.z + limitesGuardaNoChao.max.z) / 2;
-
-        stickmanContainer.position = new BABYLON.Vector3(
-            centroTorsoX,
-            limitesGuardaNoChao.max.y - 0.18 - limitesStickman.min.y,
-            centroTorsoZ
-        );
+        stickmanMesh.position = new BABYLON.Vector3(-4.95, 3.35, -5.84);
 
         configurarInteracoes(
             novaScene,
-            [guardaContainer, stickmanContainer],
+            [guardaContainer, stickmanMesh],
             function () {
                 return !isPaused && !transicionando && !gameOver.open;
             },
@@ -1059,35 +843,17 @@ window.addEventListener("DOMContentLoaded", function () {
 
         const refeitorio = modelosRefeitorio[0].meshes[0];
         refeitorio.scaling = new BABYLON.Vector3(0.25, 0.25, 0.25);
-        refeitorio.computeWorldMatrix(true);
-
-        // Descobre o nível interno do piso do refeitório a partir de uma coluna/grade
-        let pisoRefeitorioY = -0.26;
-        const malhaReferencia = modelosRefeitorio[0].meshes.find(function (m) {
-            return m.name && (m.name.indexOf("Cylinder") !== -1 || m.name.indexOf("grades") !== -1);
-        });
-        if (malhaReferencia) {
-            malhaReferencia.computeWorldMatrix(true);
-            pisoRefeitorioY = malhaReferencia.getHierarchyBoundingVectors(true).min.y;
-        }
 
         const guardaRefeitorio = modelosRefeitorio[1].meshes[0];
         guardaRefeitorio.scaling = new BABYLON.Vector3(0.3, 0.3, 0.3);
-        guardaRefeitorio.position = new BABYLON.Vector3(1.2, 0, 0);
-        guardaRefeitorio.computeWorldMatrix(true);
-        const limitesGuardaRef = guardaRefeitorio.getHierarchyBoundingVectors(true);
-        guardaRefeitorio.position.y += pisoRefeitorioY - limitesGuardaRef.min.y;
+        guardaRefeitorio.position = new BABYLON.Vector3(1.3, 2.07, 0);
 
         const protagContainer = new BABYLON.TransformNode("protagonistaRefeitorio", novaScene);
         const protagonistaRefeitorio = modelosRefeitorio[2].meshes[0];
         protagonistaRefeitorio.parent = protagContainer;
         protagonistaRefeitorio.scaling = new BABYLON.Vector3(0.3, 0.3, 0.3);
-        protagonistaRefeitorio.position = BABYLON.Vector3.Zero();
-        protagContainer.position = new BABYLON.Vector3(-1.2, 0, 0);
+        protagContainer.position = new BABYLON.Vector3(-1.3, 2.07, 0);
         protagContainer.rotation = new BABYLON.Vector3(0, Math.PI, 0);
-        protagContainer.computeWorldMatrix(true);
-        const limitesProtagRef = protagContainer.getHierarchyBoundingVectors(true);
-        protagContainer.position.y += pisoRefeitorioY - limitesProtagRef.min.y;
 
         configurarInteracoes(
             novaScene,
