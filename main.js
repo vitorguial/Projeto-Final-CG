@@ -603,7 +603,7 @@ window.addEventListener("DOMContentLoaded", function () {
 
         configurarInteracoes(
             novaScene,
-            [tampaBuraco, stickman, cama, poster],
+            [tampaBuraco, cama, poster],
             function () {
                 return !isPaused && !introEmAndamento && !transicionando && !gameOver.open;
             },
@@ -718,15 +718,6 @@ window.addEventListener("DOMContentLoaded", function () {
         stickmanMesh.scaling = new BABYLON.Vector3(0.3, 0.3, 0.3);
         stickmanMesh.position = new BABYLON.Vector3(-4.95, 3.35, -5.84);
 
-        configurarInteracoes(
-            novaScene,
-            [guardaContainer, stickmanMesh],
-            function () {
-                return !isPaused && !transicionando && !gameOver.open;
-            },
-            null
-        );
-
         mostrarDialogo(
             "SALA 2 — CORREDOR",
             "O protagonista cai em cima de um guarda, e ele desmaia instantaneamente. Felizmente não haviam mais guardas por perto. O que roubamos do guarda?",
@@ -831,15 +822,6 @@ window.addEventListener("DOMContentLoaded", function () {
         protagonistaRefeitorio.scaling = new BABYLON.Vector3(0.3, 0.3, 0.3);
         protagContainer.position = new BABYLON.Vector3(-1.3, 2.07, 0);
         protagContainer.rotation = new BABYLON.Vector3(0, Math.PI, 0);
-
-        configurarInteracoes(
-            novaScene,
-            [guardaRefeitorio, protagContainer],
-            function () {
-                return !isPaused && !transicionando && !gameOver.open;
-            },
-            null
-        );
 
         function perguntarAniversario() {
             mostrarDialogo(

@@ -16,9 +16,11 @@
 
     <!-- MENU PRINCIPAL -->
     <div id="menu">
-        <h1>STICKMAN 3D</h1>
-        <p>Encontre uma maneira de escapar!</p>
-        <button id="playButton">JOGAR</button>
+        <div class="menuPainel">
+            <h1>STICKMAN 3D</h1>
+            <p>Encontre uma maneira de escapar!</p>
+            <button id="playButton" class="botaoMenu">JOGAR</button>
+        </div>
     </div>
 
     <!-- TELA DE CARREGAMENTO -->
@@ -33,7 +35,7 @@
         <canvas id="renderCanvas"></canvas>
 
         <!-- BOTÃO DE PAUSA -->
-        <button id="pauseButton" title="Pausar jogo">
+        <button id="pauseButton" class="botaoMenu" title="Pausar jogo">
             PAUSE
         </button>
 
@@ -46,10 +48,10 @@
 
         <!-- MENU DE PAUSA -->
         <div id="pauseMenu" class="hidden">
-            <div class="pauseContent">
+            <div class="menuPainel">
                 <h1>JOGO PAUSADO</h1>
-                <button id="continueButton">CONTINUAR</button>
-                <button id="exitButton">SAIR PARA O MENU</button>
+                <button id="continueButton" class="botaoMenu">CONTINUAR</button>
+                <button id="exitButton" class="botaoMenu">SAIR PARA O MENU</button>
             </div>
         </div>
 
