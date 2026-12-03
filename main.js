@@ -342,6 +342,27 @@ window.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    // IDLE DO STICKMAN: pose de "pensando" (mão no queixo, olhando para cima).
+    // A animação "Idle" vem embutida em stickman_idle.glb.
+    function iniciarIdle(resultado, velocidade) {
+        if (!resultado) return;
+        const idle = resultado.animationGroups.find(function (g) { return g.name === "Idle"; });
+        if (!idle) return;
+        idle.loopAnimation = true;
+        idle.speedRatio = velocidade || 1;
+        if (!idle.isPlaying) idle.play(true);
+    }
+
+    // OS GUARDAS NÃO TÊM IDLE: se o guarda.glb trouxer uma animação embutida, ela é parada na pose de repouso
+    // (o loader do Babylon inicia sozinho a primeira animação de cada GLB).
+    function pararAnimacoes(resultado) {
+        if (!resultado) return;
+        resultado.animationGroups.forEach(function (g) {
+            g.goToFrame(g.from);
+            g.stop();
+        });
+    }
+
     // INTERAÇÃO COM OBJETOS 3D (HOVER + CLIQUE)
     function configurarInteracoes(novaScene, objetosInterativos, podeInteragirFn, aoClicarObjeto) {
         const highlightLayer = new BABYLON.HighlightLayer("highlightLayer", novaScene);
@@ -534,7 +555,7 @@ window.addEventListener("DOMContentLoaded", function () {
             BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "Cama.glb", novaScene),
             BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "Poster.glb", novaScene),
             BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "PrisaoCaixa.glb", novaScene),
-            BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "stickman.glb", novaScene),
+            BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "stickman_idle.glb", novaScene),
             BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "anim_cela.glb", novaScene),
             BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "tampa_buraco.glb", novaScene)
         ]);
@@ -550,6 +571,7 @@ window.addEventListener("DOMContentLoaded", function () {
         prisao.setEnabled(false);
 
         const stickman = modelos[3].meshes[0];
+        iniciarIdle(modelos[3], 1.0);
 
         const animCelaResult = modelos[4];
         const animCelaMesh = animCelaResult.meshes[0];
@@ -702,12 +724,13 @@ window.addEventListener("DOMContentLoaded", function () {
         const modelosCorredor = await Promise.all([
             BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "corredor.glb", novaScene),
             BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "guarda.glb", novaScene),
-            BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "stickman.glb", novaScene)
+            BABYLON.SceneLoader.ImportMeshAsync("", "./assets/", "stickman_idle.glb", novaScene)
         ]);
 
         // Guarda deitado no chão do corredor
         const guardaContainer = new BABYLON.TransformNode("guardaCaido", novaScene);
         const guardaMesh = modelosCorredor[1].meshes[0];
+        pararAnimacoes(modelosCorredor[1]);
         guardaMesh.parent = guardaContainer;
         guardaMesh.scaling = new BABYLON.Vector3(0.3, 0.3, 0.3);
         guardaContainer.rotation = new BABYLON.Vector3(0, 0, -Math.PI / 2);
@@ -715,6 +738,7 @@ window.addEventListener("DOMContentLoaded", function () {
 
         // Stickman em cima do policial
         const stickmanMesh = modelosCorredor[2].meshes[0];
+        iniciarIdle(modelosCorredor[2], 1.0);
         stickmanMesh.scaling = new BABYLON.Vector3(0.3, 0.3, 0.3);
         stickmanMesh.position = new BABYLON.Vector3(-4.95, 3.35, -5.84);
 
@@ -813,11 +837,13 @@ window.addEventListener("DOMContentLoaded", function () {
         refeitorio.scaling = new BABYLON.Vector3(0.25, 0.25, 0.25);
 
         const guardaRefeitorio = modelosRefeitorio[1].meshes[0];
+        pararAnimacoes(modelosRefeitorio[1]);
         guardaRefeitorio.scaling = new BABYLON.Vector3(0.3, 0.3, 0.3);
         guardaRefeitorio.position = new BABYLON.Vector3(1.3, 2.07, 0);
 
         const protagContainer = new BABYLON.TransformNode("protagonistaRefeitorio", novaScene);
         const protagonistaRefeitorio = modelosRefeitorio[2].meshes[0];
+        pararAnimacoes(modelosRefeitorio[2]);
         protagonistaRefeitorio.parent = protagContainer;
         protagonistaRefeitorio.scaling = new BABYLON.Vector3(0.3, 0.3, 0.3);
         protagContainer.position = new BABYLON.Vector3(-1.3, 2.07, 0);
