@@ -116,8 +116,10 @@ body {
 
 #gameControls {
     position: absolute;
-    top: 76px;
-    left: 20px;
+    top: 20px;
+    right: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 6px;
     max-width: calc(100% - 40px);
     padding: 8px 12px;
     background: #101827;
