@@ -112,6 +112,21 @@ body {
     transform: scale(1.03);
 }
 
+/* CONTROLES DO JOGO */
+
+#gameControls {
+    position: absolute;
+    top: 76px;
+    left: 20px;
+    max-width: calc(100% - 40px);
+    padding: 8px 12px;
+    background: #101827;
+    color: white;
+    font-size: 14px;
+    line-height: 1.5;
+    pointer-events: none;
+}
+
 /* CAIXA DE DIÁLOGO E OPÇÕES */
 
 #caixaDialogo {
