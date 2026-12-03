@@ -521,98 +521,88 @@ window.addEventListener("DOMContentLoaded", function () {
 
     // INTERAÇÃO COM OBJETOS 3D (HOVER + CLIQUE)
     function configurarInteracoes(novaScene, objetosInterativos, podeInteragirFn, aoClicarObjeto) {
-        const highlightLayer = new BABYLON.HighlightLayer("highlightLayer", novaScene);
+
+        const highlightLayer = new BABYLON.HighlightLayer("highlight", novaScene);
         let objetoSelecionado = null;
 
-        function removerDestaque() {
-            if (objetoSelecionado) {
-                const meshes = objetoSelecionado.getChildMeshes
-                    ? objetoSelecionado.getChildMeshes()
-                    : [];
+        // Identifica o objeto interativo atingido pelo mouse
+        function encontrarObjeto(pick) {
+            if (!pick?.hit || !pick.pickedMesh) return null;
 
-                meshes.forEach(function (mesh) {
-                    highlightLayer.removeMesh(mesh);
-                });
+            const mesh = pick.pickedMesh;
 
-                if (objetoSelecionado instanceof BABYLON.AbstractMesh) {
-                    highlightLayer.removeMesh(objetoSelecionado);
+            return objetosInterativos.find(obj =>
+                obj && obj.isEnabled() &&
+                (mesh === obj || mesh.isDescendantOf(obj))
+            ) || null;
+        }
+
+        // Atualiza o contorno do objeto
+        function destacarObjeto(objeto) {
+            if (objeto === objetoSelecionado) return;
+
+            highlightLayer.removeAllMeshes();
+            objetoSelecionado = objeto;
+            canvas.style.cursor = objeto ? "pointer" : "default";
+
+            if (!objeto) return;
+
+            const meshes = objeto.getChildMeshes();
+
+            if (objeto instanceof BABYLON.AbstractMesh) {
+                meshes.push(objeto);
+            }
+
+            for (const mesh of meshes) {
+                if (mesh.getTotalVertices() > 0) {
+                    highlightLayer.addMesh(mesh, BABYLON.Color3.White());
                 }
-
-                canvas.style.cursor = "default";
-                objetoSelecionado = null;
             }
         }
 
+        // Detecta o movimento do mouse
         function detectarMouse(event) {
             if (!podeInteragirFn()) {
-                removerDestaque();
+                destacarObjeto(null);
                 return;
             }
 
             const rect = canvas.getBoundingClientRect();
-            const x = (event.clientX - rect.left) * (engine.getRenderWidth() / rect.width);
-            const y = (event.clientY - rect.top) * (engine.getRenderHeight() / rect.height);
-            const pickInfo = novaScene.pick(x, y);
 
-            if (pickInfo.hit && pickInfo.pickedMesh) {
-                const mesh = pickInfo.pickedMesh;
-                const objetoEncontrado = objetosInterativos.find(function (obj) {
-                    return obj && obj.isEnabled() && (mesh === obj || mesh.isDescendantOf(obj));
-                });
+            const x = (event.clientX - rect.left) *
+                    engine.getRenderWidth() / rect.width;
 
-                if (objetoEncontrado !== objetoSelecionado) {
-                    removerDestaque();
+            const y = (event.clientY - rect.top) *
+                    engine.getRenderHeight() / rect.height;
 
-                    if (objetoEncontrado) {
-                        objetoSelecionado = objetoEncontrado;
-                        canvas.style.cursor = "pointer";
-
-                        const meshes = objetoEncontrado.getChildMeshes
-                            ? objetoEncontrado.getChildMeshes()
-                            : [];
-
-                        if (objetoEncontrado instanceof BABYLON.AbstractMesh) {
-                            meshes.push(objetoEncontrado);
-                        }
-
-                        meshes.forEach(function (m) {
-                            if (m.getTotalVertices() > 0) {
-                                highlightLayer.addMesh(m, BABYLON.Color3.White());
-                            }
-                        });
-                    }
-                }
-            } else {
-                removerDestaque();
-            }
+            destacarObjeto(encontrarObjeto(novaScene.pick(x, y)));
         }
 
-        const obsPointer = novaScene.onPointerObservable.add(function (pointerInfo) {
-            if (pointerInfo.type === BABYLON.PointerEventTypes.POINTERPICK) {
-                if (!podeInteragirFn()) return;
+        // Remove o destaque ao sair do canvas
+        function sairMouse() {
+            destacarObjeto(null);
+        }
 
-                const objetoClicado = pointerInfo.pickInfo;
-                if (!objetoClicado.hit || !objetoClicado.pickedMesh) return;
+        // Detecta o clique
+        const observer = novaScene.onPointerObservable.add(info => {
+            if (!podeInteragirFn()) return;
 
-                const mesh = objetoClicado.pickedMesh;
-                const objetoInterativo = objetosInterativos.find(function (objeto) {
-                    return objeto && objeto.isEnabled() && (mesh === objeto || mesh.isDescendantOf(objeto));
-                });
+            const objeto = encontrarObjeto(info.pickInfo);
 
-                if (objetoInterativo && aoClicarObjeto) {
-                    aoClicarObjeto(objetoInterativo);
-                }
+            if (objeto && aoClicarObjeto) {
+                aoClicarObjeto(objeto);
             }
-        });
+        }, BABYLON.PointerEventTypes.POINTERPICK);
 
         canvas.addEventListener("pointermove", detectarMouse);
-        canvas.addEventListener("pointerleave", removerDestaque);
+        canvas.addEventListener("pointerleave", sairMouse);
 
-        novaScene.onDisposeObservable.add(function () {
+        // Limpeza ao destruir a cena
+        novaScene.onDisposeObservable.add(() => {
             canvas.removeEventListener("pointermove", detectarMouse);
-            canvas.removeEventListener("pointerleave", removerDestaque);
-            novaScene.onPointerObservable.remove(obsPointer);
-            removerDestaque();
+            canvas.removeEventListener("pointerleave", sairMouse);
+            novaScene.onPointerObservable.remove(observer);
+            sairMouse();
         });
     }
 
