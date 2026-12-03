@@ -19,6 +19,15 @@
         <h1>STICKMAN 3D</h1>
         <p>Encontre uma maneira de escapar!</p>
         <button id="playButton">JOGAR</button>
+        <button id="achievementsButton">CONQUISTAS</button>
+    </div>
+
+    <!-- TELA DE CONQUISTAS -->
+    <div id="achievements" class="hidden">
+        <h1>CONQUISTAS</h1>
+        <p id="achievementsCount"></p>
+        <ul id="achievementsList"></ul>
+        <button id="achievementsBackButton">VOLTAR</button>
     </div>
 
     <!-- TELA DE CARREGAMENTO -->
@@ -69,6 +78,12 @@
             <button id="retryButton" autofocus>Tentar de novo</button>
         </div>
     </dialog>
+
+    <!-- AVISO DE CONQUISTA DESBLOQUEADA -->
+    <div id="conquistaToast" class="hidden" popover="manual" role="status" aria-live="polite">
+        <span id="conquistaToastRotulo">CONQUISTA DESBLOQUEADA</span>
+        <strong id="conquistaToastTitulo"></strong>
+    </div>
 
     <script type="module" src="main.js"></script>
 

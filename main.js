@@ -21,6 +21,14 @@ window.addEventListener("DOMContentLoaded", function () {
     const dialogoTexto = document.getElementById("dialogoTexto");
     const dialogoOpcoes = document.getElementById("dialogoOpcoes");
 
+    const achievementsButton = document.getElementById("achievementsButton");
+    const achievementsScreen = document.getElementById("achievements");
+    const achievementsCount = document.getElementById("achievementsCount");
+    const achievementsList = document.getElementById("achievementsList");
+    const achievementsBackButton = document.getElementById("achievementsBackButton");
+    const conquistaToast = document.getElementById("conquistaToast");
+    const conquistaToastTitulo = document.getElementById("conquistaToastTitulo");
+
     let engine = null;
     let scene = null;
     let renderLoop = null;
@@ -76,6 +84,150 @@ window.addEventListener("DOMContentLoaded", function () {
 
         caixaDialogo.classList.remove("hidden");
     }
+
+    // =========================================================
+    // CONQUISTAS
+    // =========================================================
+    const CHAVE_CONQUISTAS = "stickman3d_conquistas";
+
+    const CONQUISTAS = [
+        {
+            id: "fuga_cela",
+            titulo: "Adeus, cela",
+            descricao: "Escapar da cela inicial."
+        },
+        {
+            id: "arma_guarda",
+            titulo: "Mão leve",
+            descricao: "Roubar o molho de chaves e o revólver do guarda caído."
+        },
+        {
+            id: "nome_policial",
+            titulo: "Bom com nomes",
+            descricao: "Acertar o nome do guarda de bigode."
+        },
+        {
+            id: "aniversario_policial",
+            titulo: "Amigo de verdade",
+            descricao: "Acertar o aniversário do guarda."
+        },
+        {
+            id: "gameover_cama",
+            titulo: "Detento exemplar",
+            descricao: "Game over: cumprir a pena direitinho."
+        },
+        {
+            id: "gameover_poster",
+            titulo: "Banguela",
+            descricao: "Game over: cair de uma grande altura."
+        },
+        {
+            id: "gameover_aniversario",
+            titulo: "Amizade destruída",
+            descricao: "Game over: errar o aniversário do guarda."
+        }
+    ];
+
+    function carregarConquistas() {
+        try {
+            const bruto = localStorage.getItem(CHAVE_CONQUISTAS);
+            const lista = bruto ? JSON.parse(bruto) : [];
+            return Array.isArray(lista) ? lista : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function salvarConquistas() {
+        try {
+            localStorage.setItem(CHAVE_CONQUISTAS, JSON.stringify(Array.from(conquistasDesbloqueadas)));
+        } catch (error) {
+            // Sem armazenamento disponível: as conquistas valem só nesta sessão.
+        }
+    }
+
+    const conquistasDesbloqueadas = new Set(carregarConquistas());
+    let timerToastConquista = null;
+
+    function mostrarAvisoConquista(conquista) {
+        if (!conquistaToast || !conquistaToastTitulo) return;
+
+        conquistaToastTitulo.textContent = conquista.titulo;
+
+        if (timerToastConquista) {
+            clearTimeout(timerToastConquista);
+        }
+
+        conquistaToast.classList.remove("hidden");
+
+        // Popover = camada superior do navegador, para o aviso aparecer até por cima do <dialog> de game over.
+        try { conquistaToast.hidePopover(); } catch (error) { /* ainda não estava aberto */ }
+        try { conquistaToast.showPopover(); } catch (error) { /* navegador sem suporte: o aviso aparece normalmente */ }
+
+        timerToastConquista = setTimeout(function () {
+            try { conquistaToast.hidePopover(); } catch (error) { /* ignora */ }
+            conquistaToast.classList.add("hidden");
+            timerToastConquista = null;
+        }, 4000);
+    }
+
+    function desbloquearConquista(id) {
+        if (conquistasDesbloqueadas.has(id)) return;
+
+        const conquista = CONQUISTAS.find(function (c) { return c.id === id; });
+        if (!conquista) return;
+
+        conquistasDesbloqueadas.add(id);
+        salvarConquistas();
+        mostrarAvisoConquista(conquista);
+    }
+
+    function renderizarConquistas() {
+        let total = 0;
+        achievementsList.innerHTML = "";
+
+        CONQUISTAS.forEach(function (conquista) {
+            const desbloqueada = conquistasDesbloqueadas.has(conquista.id);
+            if (desbloqueada) total++;
+
+            const item = document.createElement("li");
+            item.className = "conquistaItem" + (desbloqueada ? " desbloqueada" : "");
+
+            const cabecalho = document.createElement("div");
+            cabecalho.className = "conquistaCabecalho";
+
+            const titulo = document.createElement("h2");
+            titulo.className = "conquistaTitulo";
+            titulo.textContent = conquista.titulo;
+
+            const status = document.createElement("span");
+            status.className = "conquistaStatus";
+            status.textContent = desbloqueada ? "DESBLOQUEADA" : "BLOQUEADA";
+
+            const descricao = document.createElement("p");
+            descricao.className = "conquistaDescricao";
+            descricao.textContent = conquista.descricao;
+
+            cabecalho.appendChild(titulo);
+            cabecalho.appendChild(status);
+            item.appendChild(cabecalho);
+            item.appendChild(descricao);
+            achievementsList.appendChild(item);
+        });
+
+        achievementsCount.textContent = total + " de " + CONQUISTAS.length + " desbloqueadas";
+    }
+
+    achievementsButton.addEventListener("click", function () {
+        renderizarConquistas();
+        menu.classList.add("hidden");
+        achievementsScreen.classList.remove("hidden");
+    });
+
+    achievementsBackButton.addEventListener("click", function () {
+        achievementsScreen.classList.add("hidden");
+        menu.classList.remove("hidden");
+    });
 
     // INICIAR JOGO
     playButton.addEventListener("click", async function () {
@@ -254,7 +406,7 @@ window.addEventListener("DOMContentLoaded", function () {
     continueButton.addEventListener("click", resumeGame);
     exitButton.addEventListener("click", exitGame);
 
-    function mostrarGameOver(mensagem) {
+    function mostrarGameOver(mensagem, idConquista) {
         if (timerRetornoMenu) {
             clearTimeout(timerRetornoMenu);
             timerRetornoMenu = null;
@@ -269,9 +421,10 @@ window.addEventListener("DOMContentLoaded", function () {
         gameOverMessage.textContent = mensagem;
         retryButton.textContent = "Tentar de novo";
         gameOver.showModal();
+        if (idConquista) desbloquearConquista(idConquista);
     }
 
-    function mostrarVitoria(mensagem) {
+    function mostrarVitoria(mensagem, idConquista) {
         if (timerRetornoMenu) {
             clearTimeout(timerRetornoMenu);
             timerRetornoMenu = null;
@@ -286,6 +439,7 @@ window.addEventListener("DOMContentLoaded", function () {
         gameOverMessage.textContent = mensagem;
         retryButton.textContent = "Voltar ao menu";
         gameOver.showModal();
+        if (idConquista) desbloquearConquista(idConquista);
 
         // Volta para o menu automaticamente após exibir a tela de vitória
         timerRetornoMenu = setTimeout(function () {
@@ -308,7 +462,7 @@ window.addEventListener("DOMContentLoaded", function () {
     });
 
     // TROCA DE CENAS GENÉRICA
-    async function trocarCena(fabricaCena) {
+    async function trocarCena(fabricaCena, idConquista) {
         if (!engine || transicionando) return;
 
         transicionando = true;
@@ -333,6 +487,8 @@ window.addEventListener("DOMContentLoaded", function () {
             isPaused = false;
             pauseMenu.classList.add("hidden");
             engine.runRenderLoop(renderLoop);
+
+            if (idConquista) desbloquearConquista(idConquista);
         } catch (error) {
             console.error("Erro ao trocar de cena:", error);
             exitGame();
@@ -631,14 +787,16 @@ window.addEventListener("DOMContentLoaded", function () {
             },
             function (objetoInterativo) {
                 if (objetoInterativo === tampaBuraco) {
-                    trocarCena(createSceneCorredor);
+                    trocarCena(createSceneCorredor, "fuga_cela");
                 } else if (objetoInterativo === cama) {
                     mostrarGameOver(
-                        "O protagonista é um detento exemplar: sabe respeitar as regras, não se envolve em brigas e passa os dias trabalhando e estudando. Sua pena é reduzida drasticamente até que, alguns anos depois, ele finalmente recebe a liberdade, pronto para recomeçar. Você ainda recebe um GAME OVER, porque ser um cidadão exemplar não tem a mínima graça."
+                        "O protagonista é um detento exemplar: sabe respeitar as regras, não se envolve em brigas e passa os dias trabalhando e estudando. Sua pena é reduzida drasticamente até que, alguns anos depois, ele finalmente recebe a liberdade, pronto para recomeçar. Você ainda recebe um GAME OVER, porque ser um cidadão exemplar não tem a mínima graça.",
+                        "gameover_cama"
                     );
                 } else if (objetoInterativo === poster) {
                     mostrarGameOver(
-                        "A cela do protagonista ficava em um andar mais alto. Ele cai de uma grande altura, se estropia todo e é levado ao hospital. Sua pena aumenta. Extra: ele perdeu todos os dentes e vai ficar banguela para sempre."
+                        "A cela do protagonista ficava em um andar mais alto. Ele cai de uma grande altura, se estropia todo e é levado ao hospital. Sua pena aumenta. Extra: ele perdeu todos os dentes e vai ficar banguela para sempre.",
+                        "gameover_poster"
                     );
                 }
             }
@@ -750,7 +908,8 @@ window.addEventListener("DOMContentLoaded", function () {
                     texto: "Molho de chaves + Revólver",
                     aoSelecionar: function () {
                         mostrarVitoria(
-                            "Você pegou o molho de chaves e o revólver do guarda caído! O protagonista percorre os corredores, abre a cela de seu melhor amigo com a chave e os dois escapam rapidamente da prisão."
+                            "Você pegou o molho de chaves e o revólver do guarda caído! O protagonista percorre os corredores, abre a cela de seu melhor amigo com a chave e os dois escapam rapidamente da prisão.",
+                            "arma_guarda"
                         );
                     }
                 },
@@ -858,7 +1017,8 @@ window.addEventListener("DOMContentLoaded", function () {
                         texto: "04/08/1984",
                         aoSelecionar: function () {
                             mostrarVitoria(
-                                "Você acertou a data do aniversário! O guarda acredita que você é mesmo o amigo dele, aceita trocar de posto e o protagonista consegue escapar junto com seu melhor amigo."
+                                "Você acertou a data do aniversário! O guarda acredita que você é mesmo o amigo dele, aceita trocar de posto e o protagonista consegue escapar junto com seu melhor amigo.",
+                                "aniversario_policial"
                             );
                         }
                     },
@@ -866,7 +1026,8 @@ window.addEventListener("DOMContentLoaded", function () {
                         texto: "08/04/1984",
                         aoSelecionar: function () {
                             mostrarGameOver(
-                                "Você é arrastado de volta para sua cela por ser um impostor e um péssimo amigo. O guarda original retoma o seu posto, e assim como você, ele também não consegue recordar o aniversário do guarda do refeitório, destruindo de vez uma amizade de 5 anos."
+                                "Você é arrastado de volta para sua cela por ser um impostor e um péssimo amigo. O guarda original retoma o seu posto, e assim como você, ele também não consegue recordar o aniversário do guarda do refeitório, destruindo de vez uma amizade de 5 anos.",
+                                "gameover_aniversario"
                             );
                         }
                     },
@@ -874,7 +1035,8 @@ window.addEventListener("DOMContentLoaded", function () {
                         texto: "08/04/1988",
                         aoSelecionar: function () {
                             mostrarGameOver(
-                                "Você é arrastado de volta para sua cela por ser um impostor e um péssimo amigo. O guarda original retoma o seu posto, e assim como você, ele também não consegue recordar o aniversário do guarda do refeitório, destruindo de vez uma amizade de 5 anos."
+                                "Você é arrastado de volta para sua cela por ser um impostor e um péssimo amigo. O guarda original retoma o seu posto, e assim como você, ele também não consegue recordar o aniversário do guarda do refeitório, destruindo de vez uma amizade de 5 anos.",
+                                "gameover_aniversario"
                             );
                         }
                     }
@@ -890,7 +1052,8 @@ window.addEventListener("DOMContentLoaded", function () {
                     texto: "\"Oi Adrian\"",
                     aoSelecionar: function () {
                         mostrarVitoria(
-                            "Você acertou o nome do guarda! Ele acredita no disfarce, aceita trocar de posto no refeitório e o protagonista escapa da prisão junto com seu melhor amigo."
+                            "Você acertou o nome do guarda! Ele acredita no disfarce, aceita trocar de posto no refeitório e o protagonista escapa da prisão junto com seu melhor amigo.",
+                            "nome_policial"
                         );
                     }
                 },

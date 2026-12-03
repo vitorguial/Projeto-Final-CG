@@ -286,3 +286,167 @@ body {
 #gameOver .pauseContent {
     width: min(100%, 440px);
 }
+
+/* BOTÃO DE CONQUISTAS (MENU) */
+
+#achievementsButton {
+    width: 220px;
+    margin-top: 14px;
+    padding: 16px;
+    border: none;
+    border-radius: 8px;
+    background: #374151;
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#achievementsButton:hover {
+    background: #4b5563;
+    transform: scale(1.05);
+}
+
+/* TELA DE CONQUISTAS */
+
+#achievements {
+    width: 100%;
+    height: 100vh;
+    padding: 40px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, #101827, #263b58);
+    color: white;
+}
+
+#achievements h1 {
+    font-size: clamp(28px, 7vw, 45px);
+    letter-spacing: 6px;
+}
+
+#achievementsCount {
+    font-size: 16px;
+    color: #d1d5db;
+}
+
+#achievementsList {
+    list-style: none;
+    width: min(100%, 640px);
+    flex: 1;
+    min-height: 0;
+    padding-right: 4px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.conquistaItem {
+    padding: 14px 18px;
+    border: 1px solid rgba(255, 127, 39, 0.75);
+    border-radius: 8px;
+    background: rgba(12, 19, 34, 0.85);
+}
+
+.conquistaItem:not(.desbloqueada) {
+    border-color: rgba(255, 255, 255, 0.2);
+    opacity: 0.6;
+}
+
+.conquistaCabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.conquistaTitulo {
+    font-size: 17px;
+}
+
+.conquistaStatus {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    color: #FF9C4D;
+}
+
+.conquistaItem:not(.desbloqueada) .conquistaStatus {
+    color: #9ca3af;
+}
+
+.conquistaDescricao {
+    margin-top: 6px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #d1d5db;
+}
+
+#achievementsBackButton {
+    width: 220px;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #374151;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#achievementsBackButton:hover {
+    background: #4b5563;
+    transform: scale(1.03);
+}
+
+/* AVISO DE CONQUISTA DESBLOQUEADA */
+
+#conquistaToast {
+    position: fixed;
+    inset: auto;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    max-width: calc(100% - 40px);
+    padding: 12px 20px;
+    border: 2px solid rgba(255, 127, 39, 0.75);
+    border-radius: 10px;
+    background: rgba(12, 19, 34, 0.95);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+    color: #f9fafb;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    pointer-events: none;
+    z-index: 100;
+    animation: conquistaEntrada 0.3s ease-out;
+}
+
+#conquistaToastRotulo {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #FF9C4D;
+}
+
+#conquistaToastTitulo {
+    font-size: 17px;
+}
+
+@keyframes conquistaEntrada {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -10px);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
