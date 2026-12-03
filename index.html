@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -15,44 +14,10 @@
 
 <body>
 
-  <!-- CENÁRIO DO JOGO -->
-  <div id="game" class="hidden">
-
-      <canvas id="renderCanvas"></canvas>
-
-      <!-- BOTÃO DE PAUSA -->
-      <button id="pauseButton" title="Pausar jogo">
-          PAUSE
-      </button>
-
-      <!-- MENU DE PAUSA -->
-      <div id="pauseMenu" class="hidden">
-
-          <div class="pauseContent">
-
-              <h1>JOGO PAUSADO</h1>
-
-              <button id="continueButton">
-                  CONTINUAR
-              </button>
-
-              <button id="exitButton">
-                  SAIR PARA O MENU
-              </button>
-
-          </div>
-
-      </div>
-
-  </div>
-
-
     <!-- MENU PRINCIPAL -->
     <div id="menu">
-
         <h1>STICKMAN 3D</h1>
         <p>Encontre uma maneira de escapar!</p>
-
         <button id="playButton">JOGAR</button>
     </div>
 
@@ -67,9 +32,45 @@
 
         <canvas id="renderCanvas"></canvas>
 
+        <!-- BOTÃO DE PAUSA -->
+        <button id="pauseButton" title="Pausar jogo">
+            PAUSE
+        </button>
+
+        <!-- CONTROLES DO JOGO -->
+        <aside id="gameControls" aria-label="Controles do jogo">
+            <p><kbd>Arrow Left</kbd> e <kbd>Arrow Right</kbd> mudam a câmera.</p>
+            <p><kbd>W</kbd> e <kbd>S</kbd> controlam as luzes</p>
+        </aside>
+
+        <!-- CAIXA DE DIÁLOGO E OPÇÕES -->
+        <div id="caixaDialogo" class="hidden" role="region" aria-label="Diálogo do jogo">
+            <div id="dialogoCabecalho">SALA 2 — CORREDOR</div>
+            <p id="dialogoTexto"></p>
+            <div id="dialogoOpcoes"></div>
+        </div>
+
+        <!-- MENU DE PAUSA -->
+        <div id="pauseMenu" class="hidden">
+            <div class="pauseContent">
+                <h1>JOGO PAUSADO</h1>
+                <button id="continueButton">CONTINUAR</button>
+                <button id="exitButton">SAIR PARA O MENU</button>
+            </div>
+        </div>
+
     </div>
 
-    <script src="main.js"></script>
+    <!-- TELA DE GAME OVER -->
+    <dialog id="gameOver" aria-labelledby="gameOverTitle" aria-describedby="gameOverMessage">
+        <div class="pauseContent">
+            <h1 id="gameOverTitle">GAME OVER</h1>
+            <p id="gameOverMessage"></p>
+            <button id="retryButton" autofocus>Tentar de novo</button>
+        </div>
+    </dialog>
+
+    <script type="module" src="main.js"></script>
 
 </body>
 </html>
